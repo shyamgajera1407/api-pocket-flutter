@@ -13,11 +13,12 @@ import '../model/home_menu_item.dart';
 import '../viewmodel/home_cubit.dart';
 import '../viewmodel/home_state.dart';
 import '../widgets/home_app_bar.dart';
-import '../widgets/home_bottom_navigation.dart';
 import '../widgets/quick_action_card.dart';
 import '../widgets/recent_requests_section.dart';
 import '../widgets/request_method_card.dart';
 import '../widgets/welcome_section.dart';
+
+import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
 
 /// Main Home dashboard screen wired to [HomeCubit].
 class HomePage extends StatelessWidget {
@@ -62,15 +63,13 @@ class _HomeView extends StatelessWidget {
     await context.read<HomeCubit>().refresh();
   }
 
-  void _onBottomNavTap(BuildContext context, int index) {
-    switch (index) {
-      case 0:
-        return;
-      case 1:
-        _openRoute(context, AppRoutes.history);
-      case 2:
-        _openRoute(context, AppRoutes.settings, refreshOnReturn: false);
+  void _openAction(BuildContext context, HomeMenuItem item) {
+    if (item.routePath == AppRoutes.history ||
+        item.routePath == AppRoutes.settings) {
+      context.go(item.routePath);
+      return;
     }
+    _openRoute(context, item.routePath);
   }
 
   @override
@@ -78,22 +77,27 @@ class _HomeView extends StatelessWidget {
     final cubit = context.read<HomeCubit>();
 
     return Scaffold(
-      appBar: HomeAppBar(
-        onSettingsTap: () =>
-            _openRoute(context, AppRoutes.settings, refreshOnReturn: false),
-      ),
+      extendBody: true,
+      appBar: HomeAppBar(onSettingsTap: () => context.go(AppRoutes.settings)),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: cubit.refresh,
           child: ListView(
-            padding: const EdgeInsets.all(AppSizes.lg),
+            padding: EdgeInsets.fromLTRB(
+              AppSizes.lg,
+              AppSizes.lg,
+              AppSizes.lg,
+              AppSizes.floatingNavBottomClearance +
+                  MediaQuery.viewPaddingOf(context).bottom,
+            ),
             children: [
               const WelcomeSection(),
               const SizedBox(height: AppSizes.xl),
               _QuickActionsSection(
                 newRequestItem: _newRequestItem,
                 historyItem: _historyItem,
-                onSelectAction: (item) => _openRoute(context, item.routePath),
+                onSelectAction: (item) => _openAction(context, item),
               ),
               const SizedBox(height: AppSizes.xl),
               _MethodOverviewSection(
@@ -108,7 +112,7 @@ class _HomeView extends StatelessWidget {
                 builder: (context, state) {
                   return RecentRequestsSection(
                     state: state,
-                    onSeeAllTap: () => _openRoute(context, AppRoutes.history),
+                    onSeeAllTap: () => context.go(AppRoutes.history),
                     onCreateFirstRequest: () =>
                         _openRoute(context, AppRoutes.requestBuilder),
                     onRetry: cubit.refresh,
@@ -124,10 +128,7 @@ class _HomeView extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: HomeBottomNavigation(
-        selectedIndex: 0,
-        onDestinationSelected: (index) => _onBottomNavTap(context, index),
-      ),
+      bottomNavigationBar: const AppBottomNavigation(selectedIndex: 0),
     );
   }
 }

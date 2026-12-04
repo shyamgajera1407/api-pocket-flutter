@@ -115,6 +115,37 @@ void main() {
       expect(makeResponse(durationMs: 240).formattedDuration, '240ms');
       expect(makeResponse(durationMs: 1250).formattedDuration, '1.25s');
     });
+
+    test('detects HTML, XML, and malformed JSON bodies safely', () {
+      final htmlResponse = makeResponse().copyWith(
+        headers: const {'content-type': 'text/html; charset=utf-8'},
+        body: '<html lang="en"><body>Hello</body></html>',
+      );
+      expect(htmlResponse.isHtml, isTrue);
+      expect(htmlResponse.isJson, isFalse);
+      expect(htmlResponse.isBinary, isFalse);
+
+      final xhtmlResponse = makeResponse().copyWith(
+        headers: const {'content-type': 'application/xhtml+xml'},
+        body: '<html/>',
+      );
+      expect(xhtmlResponse.isHtml, isTrue);
+
+      final xmlResponse = makeResponse().copyWith(
+        headers: const {'content-type': 'application/xml'},
+        body: '<root><item>1</item></root>',
+      );
+      expect(xmlResponse.isHtml, isFalse);
+      expect(xmlResponse.isJson, isFalse);
+      expect(xmlResponse.isBinary, isFalse);
+
+      final malformedJson = makeResponse().copyWith(
+        headers: const {'content-type': 'text/plain'},
+        body: '{bad',
+      );
+      expect(malformedJson.isJson, isFalse);
+      expect(malformedJson.isBinary, isFalse);
+    });
   });
 
   group('HistoryItem & AppSettings', () {
@@ -150,6 +181,49 @@ void main() {
         themeMode: AppSettings.themeModeToString(ThemeMode.dark),
       );
       expect(dark.themeModeValue, ThemeMode.dark);
+    });
+
+    test('RequestModel, ResponseModel, HistoryItem, and AppSettings roundtrip JSON', () {
+      final request = RequestModel(
+        id: 'req-rt',
+        name: 'Create Widget',
+        method: HttpMethodType.post,
+        url: 'https://api.example.com/widgets',
+        headers: const [
+          HeaderModel(id: 'hdr-1', key: 'Accept', value: 'application/json'),
+        ],
+        body: '{"name":"Pocket"}',
+        createdAt: now,
+      );
+      expect(RequestModel.fromJson(request.toJson()), equals(request));
+
+      final response = ResponseModel(
+        statusCode: 201,
+        statusMessage: 'Created',
+        headers: const {'content-type': 'application/json'},
+        body: '{"ok":true}',
+        durationMs: 320,
+        sizeBytes: 18,
+        receivedAt: now,
+      );
+      expect(ResponseModel.fromJson(response.toJson()), equals(response));
+
+      final historyItem = HistoryItem(
+        id: 'hist-rt',
+        request: request,
+        response: response,
+        createdAt: now,
+        isFavorite: true,
+      );
+      expect(HistoryItem.fromJson(historyItem.toJson()), equals(historyItem));
+
+      const settings = AppSettings(
+        themeMode: 'dark',
+        requestTimeoutSeconds: 45,
+        maskTokenInHistory: false,
+        maxHistoryItems: 50,
+      );
+      expect(AppSettings.fromJson(settings.toJson()), equals(settings));
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/theme/app_colors.dart';
 import 'package:api_pocket/core/theme/text_theme.dart';
 import 'package:api_pocket/data/models/history/history_item.dart';
+import 'package:api_pocket/shared/widgets/bottom_to_top_hover_card.dart';
 import 'package:api_pocket/shared/widgets/method_chip.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
@@ -32,126 +33,129 @@ class HistoryRequestTile extends StatelessWidget {
     final requestName = item.request.name?.trim();
     final duration = item.response?.formattedDuration;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.md,
-            AppSizes.md,
-            AppSizes.xs,
-            AppSizes.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              MethodChip(method: item.request.method, compact: true),
-              const SizedBox(width: AppSizes.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (requestName != null && requestName.isNotEmpty) ...[
+    return BottomToTopHoverEffect(
+      accentColor: AppColors.methodColor(item.request.method, theme.brightness),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.md,
+              AppSizes.md,
+              AppSizes.xs,
+              AppSizes.md,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                MethodChip(method: item.request.method, compact: true),
+                const SizedBox(width: AppSizes.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (requestName != null && requestName.isNotEmpty) ...[
+                        Text(
+                          requestName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: AppSizes.xxs),
+                      ],
                       Text(
-                        requestName,
+                        item.request.url,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: AppSizes.xxs),
-                    ],
-                    Text(
-                      item.request.url,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextTheme.monospace(
-                        theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSizes.xs),
-                    Wrap(
-                      spacing: AppSizes.sm,
-                      runSpacing: AppSizes.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          formattedTime,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                        style: AppTextTheme.monospace(
+                          theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (duration != null)
+                      ),
+                      const SizedBox(height: AppSizes.xs),
+                      Wrap(
+                        spacing: AppSizes.sm,
+                        runSpacing: AppSizes.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                           Text(
-                            duration,
+                            formattedTime,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                      ],
+                          if (duration != null)
+                            Text(
+                              duration,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSizes.xs),
+                _HistoryStatusPill(item: item),
+                PopupMenuButton<_HistoryTileAction>(
+                  icon: const Icon(
+                    EvaIcons.moreVerticalOutline,
+                    size: AppSizes.iconMd,
+                  ),
+                  tooltip: AppStrings.moreActionsTooltip,
+                  onSelected: (action) {
+                    switch (action) {
+                      case _HistoryTileAction.reuse:
+                        onTap();
+                      case _HistoryTileAction.delete:
+                        onDeleteTap();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem<_HistoryTileAction>(
+                      value: _HistoryTileAction.reuse,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            EvaIcons.repeatOutline,
+                            size: AppSizes.iconSm,
+                          ),
+                          const SizedBox(width: AppSizes.sm),
+                          const Text(AppStrings.reuseRequest),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<_HistoryTileAction>(
+                      value: _HistoryTileAction.delete,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            EvaIcons.trash2Outline,
+                            size: AppSizes.iconSm,
+                            color: colorScheme.error,
+                          ),
+                          const SizedBox(width: AppSizes.sm),
+                          Text(
+                            AppStrings.deleteRequest,
+                            style: TextStyle(color: colorScheme.error),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSizes.xs),
-              _HistoryStatusPill(item: item),
-              PopupMenuButton<_HistoryTileAction>(
-                icon: const Icon(
-                  EvaIcons.moreVerticalOutline,
-                  size: AppSizes.iconMd,
-                ),
-                tooltip: AppStrings.moreActionsTooltip,
-                onSelected: (action) {
-                  switch (action) {
-                    case _HistoryTileAction.reuse:
-                      onTap();
-                    case _HistoryTileAction.delete:
-                      onDeleteTap();
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem<_HistoryTileAction>(
-                    value: _HistoryTileAction.reuse,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          EvaIcons.repeatOutline,
-                          size: AppSizes.iconSm,
-                        ),
-                        const SizedBox(width: AppSizes.sm),
-                        const Text(AppStrings.reuseRequest),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem<_HistoryTileAction>(
-                    value: _HistoryTileAction.delete,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          EvaIcons.trash2Outline,
-                          size: AppSizes.iconSm,
-                          color: colorScheme.error,
-                        ),
-                        const SizedBox(width: AppSizes.sm),
-                        Text(
-                          AppStrings.deleteRequest,
-                          style: TextStyle(color: colorScheme.error),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

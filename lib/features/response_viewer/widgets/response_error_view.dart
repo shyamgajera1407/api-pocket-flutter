@@ -2,6 +2,7 @@ import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/network/api_result.dart';
 import 'package:api_pocket/shared/widgets/app_button.dart';
+import 'package:api_pocket/shared/widgets/app_top_message.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,8 +98,6 @@ class ResponseErrorView extends StatelessWidget {
   Future<void> _copyError(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: message));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.copiedToClipboard)));
+    AppTopMessage.show(context, message: AppStrings.copiedToClipboard);
   }
 }

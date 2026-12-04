@@ -12,6 +12,7 @@ import 'package:api_pocket/data/repositories/history_repository.dart';
 import 'package:api_pocket/data/repositories/settings_repository.dart';
 import 'package:api_pocket/features/history/history.dart';
 import 'package:api_pocket/features/request_builder/request_builder.dart';
+import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,8 +166,9 @@ void main() {
           expect(find.text('https://api.example.com/v1/items'), findsOneWidget);
           expect(find.text('200'), findsOneWidget);
           expect(find.text('201'), findsOneWidget);
-          expect(find.text('85 ms'), findsOneWidget);
-          expect(find.text('140 ms'), findsOneWidget);
+          expect(find.text('85ms'), findsOneWidget);
+          expect(find.text('140ms'), findsOneWidget);
+          expect(find.byType(AppBottomNavigation), findsOneWidget);
         }
       },
     );

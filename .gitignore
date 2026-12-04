@@ -53,6 +53,15 @@ app.*.map.json
 # Unused placeholder & OS files
 **/.gitkeep
 Thumbs.db
+*.tmp
+*.bak
+
+# Local environment & secret files
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
 
 # Local agent instructions
 AGENTs.md

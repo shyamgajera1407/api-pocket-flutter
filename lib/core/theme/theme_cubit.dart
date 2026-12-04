@@ -29,10 +29,15 @@ class ThemeCubit extends Cubit<ThemeState> {
 
   final HiveService _hiveService;
 
-  /// Loads the saved theme mode from Hive.
+  /// Loads the saved theme mode from Hive, falling back safely to light mode
+  /// if stored preferences are missing or unreadable.
   void loadTheme() {
-    final savedMode = _hiveService.getThemeMode();
-    emit(ThemeLoaded(savedMode));
+    try {
+      final savedMode = _hiveService.getThemeMode();
+      emit(ThemeLoaded(savedMode));
+    } catch (_) {
+      emit(const ThemeLoaded(ThemeMode.light));
+    }
   }
 
   /// Updates and persists a specific [ThemeMode].

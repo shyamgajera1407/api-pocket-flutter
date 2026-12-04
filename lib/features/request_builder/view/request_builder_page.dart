@@ -262,8 +262,11 @@ class _RequestBuilderViewState extends State<_RequestBuilderView>
                           attachAuthToken: state.attachAuthToken,
                           hasToken: state.hasToken,
                           onToggleAttachToken: cubit.setAttachAuthToken,
-                          onOpenSettings: () =>
-                              context.push(AppRoutes.settings),
+                          onOpenSettings: () async {
+                            await context.push(AppRoutes.settings);
+                            if (!context.mounted) return;
+                            await cubit.init();
+                          },
                         );
                       },
                     ),

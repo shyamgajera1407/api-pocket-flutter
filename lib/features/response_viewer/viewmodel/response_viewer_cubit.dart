@@ -21,6 +21,8 @@ class ResponseViewerCubit extends Cubit<ResponseViewerState> {
     this._historyRepository,
   }) : super(const ResponseViewerState());
 
+  static const int maxPrettyPrintLength = 512 * 1024;
+
   final ApiRepository _apiRepository;
   final SettingsRepository _settingsRepository;
   final HistoryRepository? _historyRepository;
@@ -61,7 +63,11 @@ class ResponseViewerCubit extends Cubit<ResponseViewerState> {
 
     switch (result) {
       case Success<ResponseModel>(data: final response):
-        final formattedBody = !response.isBinary && response.isJson
+        final shouldPrettyPrint =
+            !response.isBinary &&
+            response.isJson &&
+            response.body.length <= maxPrettyPrintLength;
+        final formattedBody = shouldPrettyPrint
             ? JsonFormatter.prettyPrint(response.body)
             : response.body;
         final setCookieHeader = _findHeaderCaseInsensitive(
@@ -90,6 +96,13 @@ class ResponseViewerCubit extends Cubit<ResponseViewerState> {
           ),
         );
       case Failure<ResponseModel>(message: final message, type: final type):
+        if (type != ApiFailureType.cancelled) {
+          await _historyRepository?.saveToHistory(
+            request: request,
+            errorMessage: message,
+          );
+          if (isClosed) return;
+        }
         emit(
           state.copyWith(
             status: type == ApiFailureType.cancelled

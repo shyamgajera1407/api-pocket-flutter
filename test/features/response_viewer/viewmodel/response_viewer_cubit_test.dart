@@ -319,6 +319,122 @@ void main() {
         ).called(1);
       },
     );
+
+    test('saves failed request errorMessage to HistoryRepository for non-cancelled errors', () async {
+      final historyRepository = MockHistoryRepository();
+      when(
+        () => apiRepository.sendRequest(
+          any(),
+          attachAuthToken: any(named: 'attachAuthToken'),
+          timeout: any(named: 'timeout'),
+        ),
+      ).thenAnswer(
+        (_) async => const Failure(
+          message: 'Request timed out.',
+          type: ApiFailureType.timeout,
+        ),
+      );
+      when(
+        () => historyRepository.saveToHistory(
+          request: request,
+          errorMessage: 'Request timed out.',
+        ),
+      ).thenAnswer(
+        (_) async => Success(
+          HistoryItem(
+            id: 'h-err',
+            request: request,
+            errorMessage: 'Request timed out.',
+            createdAt: DateTime(2026, 12, 4),
+          ),
+        ),
+      );
+
+      final cubit = ResponseViewerCubit(
+        apiRepository: apiRepository,
+        settingsRepository: settingsRepository,
+        historyRepository: historyRepository,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendRequest(request);
+
+      expect(cubit.state.status, ResponseStatus.error);
+      expect(cubit.state.errorMessage, 'Request timed out.');
+      verify(
+        () => historyRepository.saveToHistory(
+          request: request,
+          errorMessage: 'Request timed out.',
+        ),
+      ).called(1);
+    });
+
+    test('does not save cancelled request to HistoryRepository', () async {
+      final historyRepository = MockHistoryRepository();
+      when(
+        () => apiRepository.sendRequest(
+          any(),
+          attachAuthToken: any(named: 'attachAuthToken'),
+          timeout: any(named: 'timeout'),
+        ),
+      ).thenAnswer(
+        (_) async => const Failure(
+          message: 'Request was cancelled.',
+          type: ApiFailureType.cancelled,
+        ),
+      );
+
+      final cubit = ResponseViewerCubit(
+        apiRepository: apiRepository,
+        settingsRepository: settingsRepository,
+        historyRepository: historyRepository,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendRequest(request);
+
+      expect(cubit.state.status, ResponseStatus.cancelled);
+      verifyNever(
+        () => historyRepository.saveToHistory(
+          request: any(named: 'request'),
+          response: any(named: 'response'),
+          errorMessage: any(named: 'errorMessage'),
+        ),
+      );
+    });
+
+    test(
+      'skips JSON pretty printing when body exceeds maxPrettyPrintLength',
+      () async {
+        final paddingLength = ResponseViewerCubit.maxPrettyPrintLength + 64;
+        final largeJson = '{"data":"${'a' * paddingLength}"}';
+        final largeResponse = ResponseModel(
+          statusCode: 200,
+          statusMessage: 'OK',
+          headers: const {'content-type': 'application/json'},
+          body: largeJson,
+          durationMs: 210,
+          sizeBytes: largeJson.length,
+          receivedAt: DateTime(2026, 12, 4),
+        );
+        when(
+          () => apiRepository.sendRequest(
+            any(),
+            attachAuthToken: any(named: 'attachAuthToken'),
+            timeout: any(named: 'timeout'),
+          ),
+        ).thenAnswer((_) async => Success(largeResponse));
+
+        final cubit = createCubit();
+        addTearDown(cubit.close);
+
+        await cubit.sendRequest(request);
+
+        expect(cubit.state.status, ResponseStatus.success);
+        expect(cubit.state.formattedBody, largeJson);
+        expect(cubit.state.formattedBody, isNot(contains('\n  "data"')));
+      },
+    );
   });
 
   group('ResponseCookie.parseAll', () {

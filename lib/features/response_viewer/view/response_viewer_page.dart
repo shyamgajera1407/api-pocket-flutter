@@ -4,6 +4,7 @@ import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/theme/text_theme.dart';
 import 'package:api_pocket/data/models/request/request_model.dart';
 import 'package:api_pocket/shared/widgets/app_button.dart';
+import 'package:api_pocket/shared/widgets/app_top_message.dart';
 import 'package:api_pocket/shared/widgets/method_chip.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
@@ -252,9 +253,7 @@ class _ResponseViewerViewState extends State<_ResponseViewerView>
   Future<void> _copyText(BuildContext context, String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.copiedToClipboard)));
+    AppTopMessage.show(context, message: AppStrings.copiedToClipboard);
   }
 }
 
@@ -316,8 +315,6 @@ class _RequestSummaryStrip extends StatelessWidget {
   Future<void> _copyUrl(BuildContext context, String url) async {
     await Clipboard.setData(ClipboardData(text: url));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.copiedToClipboard)));
+    AppTopMessage.show(context, message: AppStrings.copiedToClipboard);
   }
 }

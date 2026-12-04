@@ -3,6 +3,7 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/router/app_router.dart';
 import 'package:api_pocket/data/models/history/history_item.dart';
+import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -75,11 +76,16 @@ class _HistoryView extends StatelessWidget {
         final cubit = context.read<HistoryCubit>();
 
         return Scaffold(
+          extendBody: true,
           appBar: HistoryAppBar(
             canClearAll: state.canClearAll,
             onClearAllTap: () => _confirmClearAll(context),
           ),
-          body: SafeArea(child: _buildBody(context, state, cubit)),
+          body: SafeArea(
+            bottom: false,
+            child: _buildBody(context, state, cubit),
+          ),
+          bottomNavigationBar: const AppBottomNavigation(selectedIndex: 1),
         );
       },
     );
@@ -137,7 +143,13 @@ class _HistoryView extends StatelessWidget {
               : RefreshIndicator(
                   onRefresh: cubit.refresh,
                   child: ListView.separated(
-                    padding: const EdgeInsets.all(AppSizes.lg),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSizes.lg,
+                      AppSizes.lg,
+                      AppSizes.lg,
+                      AppSizes.floatingNavBottomClearance +
+                          MediaQuery.viewPaddingOf(context).bottom,
+                    ),
                     itemCount: state.groupedItems.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSizes.xl),

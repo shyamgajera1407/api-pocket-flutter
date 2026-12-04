@@ -11,6 +11,7 @@ import 'package:api_pocket/data/repositories/history_repository.dart';
 import 'package:api_pocket/data/repositories/settings_repository.dart';
 import 'package:api_pocket/features/home/home.dart';
 import 'package:api_pocket/features/request_builder/request_builder.dart';
+import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -246,11 +247,18 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(AppBottomNavigation), findsOneWidget);
+
         await tester.tap(find.text(AppStrings.navHistory));
         await tester.pumpAndSettle();
         expect(find.text('History Destination'), findsOneWidget);
 
-        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpWidget(
+          MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: buildTestRouter(),
+          ),
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.text(AppStrings.navSettings));

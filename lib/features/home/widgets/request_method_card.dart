@@ -1,6 +1,7 @@
 import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/theme/app_colors.dart';
 import 'package:api_pocket/data/models/request/http_method_type.dart';
+import 'package:api_pocket/shared/widgets/bottom_to_top_hover_card.dart';
 import 'package:api_pocket/shared/widgets/method_chip.dart';
 import 'package:flutter/material.dart';
 
@@ -27,40 +28,45 @@ class RequestMethodCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${method.label} $subtitle',
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        child: InkWell(
-          onTap: onTap,
+      child: BottomToTopHoverEffect(
+        accentColor: accent,
+        child: Material(
+          color: colorScheme.surface,
           borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.md,
-              vertical: AppSizes.md,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.35),
-                width: AppSizes.borderThin,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.minTapTarget,
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MethodChip(method: method, compact: true),
-                const SizedBox(height: AppSizes.sm),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.md,
+                vertical: AppSizes.md,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.35),
+                  width: AppSizes.borderThin,
                 ),
-              ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MethodChip(method: method, compact: true),
+                  const SizedBox(height: AppSizes.sm),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

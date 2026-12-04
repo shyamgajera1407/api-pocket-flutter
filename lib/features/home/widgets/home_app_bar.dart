@@ -1,6 +1,5 @@
 import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/constants/app_strings.dart';
-import 'package:api_pocket/shared/widgets/app_button.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 
@@ -67,14 +66,14 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: [
-        AppButton.icon(
-          icon: EvaIcons.settingsOutline,
-          tooltip: AppStrings.settingsTitle,
-          onPressed: onSettingsTap,
-        ),
-        const SizedBox(width: AppSizes.xs),
-      ],
+      // actions: [
+      //   AppButton.icon(
+      //     icon: EvaIcons.settingsOutline,
+      //     tooltip: AppStrings.settingsTitle,
+      //     onPressed: onSettingsTap,
+      //   ),
+      //   const SizedBox(width: AppSizes.xs),
+      // ],
     );
   }
 }

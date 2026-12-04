@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 /// Centralized terminal logger built on top of [Logger].
@@ -9,6 +10,7 @@ class AppLogger {
     : _logger =
           logger ??
           Logger(
+            level: kReleaseMode ? Level.off : Level.debug,
             printer: PrettyPrinter(
               methodCount: 0,
               errorMethodCount: 5,

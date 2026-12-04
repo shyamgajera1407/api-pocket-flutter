@@ -3,6 +3,7 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/theme/app_colors.dart';
 import 'package:api_pocket/core/theme/text_theme.dart';
 import 'package:api_pocket/data/models/history/history_item.dart';
+import 'package:api_pocket/shared/widgets/bottom_to_top_hover_card.dart';
 import 'package:api_pocket/shared/widgets/method_chip.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
@@ -22,58 +23,61 @@ class RecentRequestTile extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final formattedDate = _formatTimestamp(item.createdAt);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.md,
-              vertical: AppSizes.md,
-            ),
-            child: Row(
-              children: [
-                MethodChip(method: item.request.method, compact: true),
-                const SizedBox(width: AppSizes.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item.request.url,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextTheme.monospace(
-                          theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+    return BottomToTopHoverEffect(
+      accentColor: AppColors.methodColor(item.request.method, theme.brightness),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.md,
+                vertical: AppSizes.md,
+              ),
+              child: Row(
+                children: [
+                  MethodChip(method: item.request.method, compact: true),
+                  const SizedBox(width: AppSizes.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          item.request.url,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextTheme.monospace(
+                            theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: AppSizes.xs),
-                      Text(
-                        formattedDate,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                        const SizedBox(height: AppSizes.xs),
+                        Text(
+                          formattedDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSizes.sm),
-                _StatusBadge(item: item),
-                const SizedBox(width: AppSizes.xs),
-                Icon(
-                  EvaIcons.chevronRightOutline,
-                  size: AppSizes.iconSm,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ],
+                  const SizedBox(width: AppSizes.sm),
+                  _StatusBadge(item: item),
+                  const SizedBox(width: AppSizes.xs),
+                  Icon(
+                    EvaIcons.chevronRightOutline,
+                    size: AppSizes.iconSm,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -32,4 +32,8 @@ abstract final class AppSizes {
   static const double bodyViewerMinHeight = 200;
   static const double homeAppIconBox = 38;
   static const double homeSkeletonHeight = 68;
+  static const double floatingNavMaxWidth = 340;
+  static const double floatingNavBodyHeight = 64;
+  static const double floatingNavCenterCurveHeight = 8;
+  static const double floatingNavBottomClearance = 104;
 }

@@ -2,6 +2,7 @@ import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/theme/text_theme.dart';
 import 'package:api_pocket/data/models/response/response_model.dart';
+import 'package:api_pocket/shared/widgets/app_top_message.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -72,14 +73,9 @@ class ResponseBodyView extends StatelessWidget {
                   width: AppSizes.borderThin,
                 ),
               ),
-              child: Scrollbar(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSizes.md),
-                  child: SelectableText(
-                    displayBody,
-                    style: AppTextTheme.monospace(theme.textTheme.bodySmall),
-                  ),
-                ),
+              child: _ResponseBodyScroller(
+                displayBody: displayBody,
+                textStyle: AppTextTheme.monospace(theme.textTheme.bodySmall),
               ),
             ),
           ),
@@ -91,9 +87,42 @@ class ResponseBodyView extends StatelessWidget {
   Future<void> _copyBody(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: displayBody));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.copiedToClipboard)));
+    AppTopMessage.show(context, message: AppStrings.copiedToClipboard);
+  }
+}
+
+class _ResponseBodyScroller extends StatefulWidget {
+  const _ResponseBodyScroller({
+    required this.displayBody,
+    required this.textStyle,
+  });
+
+  final String displayBody;
+  final TextStyle? textStyle;
+
+  @override
+  State<_ResponseBodyScroller> createState() => _ResponseBodyScrollerState();
+}
+
+class _ResponseBodyScrollerState extends State<_ResponseBodyScroller> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _scrollController,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        padding: const EdgeInsets.all(AppSizes.md),
+        child: SelectableText(widget.displayBody, style: widget.textStyle),
+      ),
+    );
   }
 }
 

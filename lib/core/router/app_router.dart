@@ -1,4 +1,3 @@
-import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/router/app_route_observer.dart';
 import 'package:api_pocket/core/utils/app_logger.dart';
@@ -8,7 +7,7 @@ import 'package:api_pocket/features/history/history.dart';
 import 'package:api_pocket/features/home/home.dart';
 import 'package:api_pocket/features/request_builder/request_builder.dart';
 import 'package:api_pocket/features/response_viewer/response_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:api_pocket/features/settings/settings.dart';
 import 'package:go_router/go_router.dart';
 
 /// Named route path constants for API Pocket.
@@ -18,6 +17,8 @@ abstract final class AppRoutes {
   static const String responseViewer = '/response';
   static const String history = '/history';
   static const String settings = '/settings';
+  static const String apiTokens = '/settings/tokens';
+  static const String appGuide = '/settings/guide';
 }
 
 /// Central GoRouter configuration with terminal navigation logging.
@@ -29,7 +30,8 @@ abstract final class AppRouter {
       GoRoute(
         path: AppRoutes.home,
         name: 'home',
-        builder: (context, state) => const HomePage(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: HomePage()),
       ),
       GoRoute(
         path: AppRoutes.requestBuilder,
@@ -61,33 +63,25 @@ abstract final class AppRouter {
       GoRoute(
         path: AppRoutes.history,
         name: 'history',
-        builder: (context, state) => const HistoryPage(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: HistoryPage()),
       ),
       GoRoute(
         path: AppRoutes.settings,
         name: 'settings',
-        builder: (context, state) => const _PlaceholderScreen(
-          title: AppStrings.settingsTitle,
-          subtitle: AppStrings.placeholderRouteSubtitle,
-        ),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: SettingsPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.apiTokens,
+        name: 'apiTokens',
+        builder: (context, state) => const ApiTokensPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.appGuide,
+        name: 'appGuide',
+        builder: (context, state) => const AppGuidePage(),
       ),
     ],
   );
-}
-
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({required this.title, required this.subtitle});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(subtitle, style: Theme.of(context).textTheme.bodyLarge),
-      ),
-    );
-  }
 }

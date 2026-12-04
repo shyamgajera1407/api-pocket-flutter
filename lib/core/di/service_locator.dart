@@ -12,6 +12,8 @@ import 'package:api_pocket/features/history/viewmodel/history_cubit.dart';
 import 'package:api_pocket/features/home/viewmodel/home_cubit.dart';
 import 'package:api_pocket/features/request_builder/viewmodel/request_builder_cubit.dart';
 import 'package:api_pocket/features/response_viewer/viewmodel/response_viewer_cubit.dart';
+import 'package:api_pocket/features/settings/viewmodel/api_tokens_cubit.dart';
+import 'package:api_pocket/features/settings/viewmodel/settings_cubit.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
@@ -86,5 +88,14 @@ Future<void> initDependencies() async {
         settingsRepository: sl<SettingsRepository>(),
         historyRepository: sl<HistoryRepository>(),
       ),
+    )
+    ..registerFactory<SettingsCubit>(
+      () => SettingsCubit(
+        settingsRepository: sl<SettingsRepository>(),
+        historyRepository: sl<HistoryRepository>(),
+      ),
+    )
+    ..registerFactory<ApiTokensCubit>(
+      () => ApiTokensCubit(settingsRepository: sl<SettingsRepository>()),
     );
 }

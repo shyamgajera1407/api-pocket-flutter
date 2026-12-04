@@ -23,7 +23,6 @@ class AppRouteObserver extends NavigatorObserver {
       action: 'PUSH',
       routeName: _describeRoute(route),
       previousRouteName: _describeRoute(previousRoute),
-      arguments: route.settings.arguments,
     );
   }
 
@@ -44,7 +43,6 @@ class AppRouteObserver extends NavigatorObserver {
       action: 'REPLACE',
       routeName: _describeRoute(newRoute),
       previousRouteName: _describeRoute(oldRoute),
-      arguments: newRoute?.settings.arguments,
     );
   }
 

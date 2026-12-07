@@ -62,9 +62,12 @@ class SettingsCubit extends Cubit<SettingsState> {
   /// Reloads preferences and token status from repositories.
   Future<void> refresh() => loadSettings();
 
-  /// Persists the selected [ThemeMode] via [SettingsRepository].
+  /// Persists the selected [ThemeMode] (light or dark) via [SettingsRepository].
   Future<bool> setThemeMode(ThemeMode mode) async {
-    final result = await _settingsRepository.setThemeMode(mode);
+    final normalized = mode == ThemeMode.dark
+        ? ThemeMode.dark
+        : ThemeMode.light;
+    final result = await _settingsRepository.setThemeMode(normalized);
     if (isClosed) return false;
 
     switch (result) {
@@ -82,11 +85,6 @@ class SettingsCubit extends Cubit<SettingsState> {
         emit(state.copyWith(feedbackMessage: message, feedbackIsError: true));
         return false;
     }
-  }
-
-  /// Toggles whether the app follows the system light/dark theme.
-  Future<bool> setFollowSystemTheme(bool enabled) {
-    return setThemeMode(enabled ? ThemeMode.system : ThemeMode.light);
   }
 
   /// Switches explicitly between Dark and Light appearance modes.

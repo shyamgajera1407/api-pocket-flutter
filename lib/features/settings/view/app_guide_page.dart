@@ -1,12 +1,13 @@
 import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/router/app_router.dart';
-import 'package:api_pocket/shared/widgets/app_button.dart';
+import 'package:api_pocket/shared/widgets/common/app_button.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../model/guide_step_model.dart';
-import '../widgets/app_guide_step_card.dart';
+import '../widgets/guide/app_guide_step_card.dart';
 
 /// Complete step-by-step setup and usage guide explaining how to configure
 /// tokens, build requests, inspect responses, and reuse history in API Pocket.

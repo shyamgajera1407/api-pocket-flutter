@@ -5,7 +5,7 @@ import 'package:api_pocket/core/router/app_router.dart';
 import 'package:api_pocket/data/models/request/http_method_type.dart';
 import 'package:api_pocket/data/models/request/request_model.dart';
 import 'package:api_pocket/features/response_viewer/response_viewer.dart';
-import 'package:api_pocket/shared/widgets/app_button.dart';
+import 'package:api_pocket/shared/widgets/common/app_button.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,10 +13,10 @@ import 'package:go_router/go_router.dart';
 
 import '../viewmodel/request_builder_cubit.dart';
 import '../viewmodel/request_builder_state.dart';
-import '../widgets/auth_tab.dart';
-import '../widgets/body_editor.dart';
-import '../widgets/headers_editor.dart';
-import '../widgets/url_input_bar.dart';
+import '../widgets/auth/auth_tab.dart';
+import '../widgets/body/body_editor.dart';
+import '../widgets/headers/headers_editor.dart';
+import '../widgets/url/url_input_bar.dart';
 
 /// Main Request Builder screen wired to [RequestBuilderCubit].
 class RequestBuilderPage extends StatelessWidget {

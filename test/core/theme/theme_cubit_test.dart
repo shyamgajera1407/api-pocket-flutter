@@ -50,29 +50,36 @@ void main() {
       expect(cubit.state, const ThemeLoaded(ThemeMode.light));
     });
 
-    test('setThemeMode updates state and persists via HiveService', () async {
-      final cubit = ThemeCubit(hiveService);
-      addTearDown(cubit.close);
+    test(
+      'setThemeMode updates state and persists light or dark via HiveService',
+      () async {
+        final cubit = ThemeCubit(hiveService);
+        addTearDown(cubit.close);
 
-      await cubit.setThemeMode(ThemeMode.system);
+        await cubit.setThemeMode(ThemeMode.dark);
 
-      expect(cubit.state, const ThemeLoaded(ThemeMode.system));
-      verify(() => hiveService.saveThemeMode(ThemeMode.system)).called(1);
-    });
+        expect(cubit.state, const ThemeLoaded(ThemeMode.dark));
+        verify(() => hiveService.saveThemeMode(ThemeMode.dark)).called(1);
 
-    test('toggleTheme switches between light and dark modes', () async {
-      final cubit = ThemeCubit(hiveService);
-      addTearDown(cubit.close);
+        await cubit.setThemeMode(ThemeMode.system);
 
-      await cubit.toggleTheme();
-      expect(cubit.state.themeMode, ThemeMode.dark);
+        expect(cubit.state, const ThemeLoaded(ThemeMode.light));
+        verify(() => hiveService.saveThemeMode(ThemeMode.light)).called(1);
+      },
+    );
 
-      await cubit.toggleTheme();
-      expect(cubit.state.themeMode, ThemeMode.light);
+    test(
+      'toggleTheme switches strictly between light and dark modes',
+      () async {
+        final cubit = ThemeCubit(hiveService);
+        addTearDown(cubit.close);
 
-      await cubit.setThemeMode(ThemeMode.system);
-      await cubit.toggleTheme(platformBrightness: Brightness.dark);
-      expect(cubit.state.themeMode, ThemeMode.light);
-    });
+        await cubit.toggleTheme();
+        expect(cubit.state.themeMode, ThemeMode.dark);
+
+        await cubit.toggleTheme();
+        expect(cubit.state.themeMode, ThemeMode.light);
+      },
+    );
   });
 }

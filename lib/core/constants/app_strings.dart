@@ -196,12 +196,9 @@ abstract final class AppStrings {
   static const String themeModeLabel = 'Theme';
   static const String themeLight = 'Light';
   static const String themeDark = 'Dark';
-  static const String themeSystem = 'System Default';
   static const String darkModeTitle = 'Dark Mode';
   static const String darkModeSubtitle =
       'Use a dark color palette across all screens.';
-  static const String darkModeFollowingSystemSubtitle =
-      'Controlled by device theme while system sync is active.';
   static const String apiAuthSectionTitle = 'API Authentication';
   static const String apiTokenTitle = 'Bearer Access Token';
   static const String tokenConfiguredStatus = 'Configured in secure storage';
@@ -249,9 +246,6 @@ abstract final class AppStrings {
       'This will permanently remove the saved access token from secure storage. Requests will no longer attach it unless you save a new token.';
   static const String removeAction = 'Remove';
   static const String appPreferencesSectionTitle = 'App Preferences';
-  static const String followSystemThemeTitle = 'Follow system theme';
-  static const String followSystemThemeSubtitle =
-      'Automatically match your device light or dark mode.';
   static const String maskTokenHistoryTitle = 'Mask auth headers in history';
   static const String maskTokenHistorySubtitle =
       'Hide Authorization header values when saving executed requests.';
@@ -306,7 +300,7 @@ abstract final class AppStrings {
 
   static const String guideStep2Title = 'Start a Request from Home';
   static const String guideStep2Description =
-      'On Home, tap New Request or select an HTTP method card (GET, POST, PUT, DELETE). Tap or swipe left and right on the floating bottom bar to move between Home, History, and Settings.';
+      'On Home, tap New Request or select an HTTP method card (GET, POST, PUT, DELETE). Swipe left or right across the screen or floating bottom bar to move between Home, History, and Settings.';
   static const String guideStep2Tip =
       'Pick a method card on Home to jump directly into Request Builder with that method preselected.';
   static const String guideStep2Action = 'Open Request Builder';

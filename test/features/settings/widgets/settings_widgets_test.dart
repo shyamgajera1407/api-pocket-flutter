@@ -12,7 +12,7 @@ import 'package:api_pocket/data/repositories/history_repository.dart';
 import 'package:api_pocket/data/repositories/settings_repository.dart';
 import 'package:api_pocket/features/home/home.dart';
 import 'package:api_pocket/features/settings/settings.dart';
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -221,9 +221,29 @@ void main() {
           expect(find.text(AppStrings.settingsSubtitle), findsOneWidget);
           expect(find.text(AppStrings.appearanceSectionTitle), findsOneWidget);
           expect(find.text(AppStrings.darkModeTitle), findsOneWidget);
-          expect(find.text(AppStrings.followSystemThemeTitle), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('appearance_system_theme_switch')),
+            findsNothing,
+          );
           expect(find.text(AppStrings.apiAuthSectionTitle), findsOneWidget);
           expect(find.byType(AppBottomNavigation), findsOneWidget);
+
+          final tokenTitleCenter = tester.getCenter(
+            find.text(AppStrings.apiTokenTitle),
+          );
+          final addTokenCenter = tester.getCenter(
+            find.text(AppStrings.addTokenAction),
+          );
+          expect(addTokenCenter.dx, greaterThan(tokenTitleCenter.dx));
+          expect((addTokenCenter.dy - tokenTitleCenter.dy).abs(), lessThan(24));
+
+          // Long pressing the Bearer Access Token row activates down-to-top fill.
+          final longPress = await tester.startGesture(tokenTitleCenter);
+          await tester.pump(const Duration(milliseconds: 600));
+          await tester.pump(const Duration(milliseconds: 120));
+          expect(find.byType(FractionallySizedBox), findsOneWidget);
+          await longPress.up();
+          await tester.pumpAndSettle();
 
           await tester.scrollUntilVisible(
             find.text(AppStrings.aboutSectionTitle),
@@ -302,15 +322,7 @@ void main() {
         verify(() => settingsRepository.setThemeMode(ThemeMode.dark)).called(1);
 
         await tester.tap(
-          find.byKey(const ValueKey('appearance_system_theme_switch')),
-        );
-        await tester.pumpAndSettle();
-        expect(themeCubit.state.themeMode, ThemeMode.system);
-        verify(() => settingsRepository.setThemeMode(ThemeMode.system))
-            .called(1);
-
-        await tester.tap(
-          find.byKey(const ValueKey('appearance_system_theme_switch')),
+          find.byKey(const ValueKey('appearance_dark_mode_switch')),
         );
         await tester.pumpAndSettle();
         expect(themeCubit.state.themeMode, ThemeMode.light);

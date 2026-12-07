@@ -171,17 +171,24 @@ void main() {
       expect(fav.hasError, isFalse);
     });
 
-    test('AppSettings maps themeMode strings to ThemeMode', () {
-      const defaults = AppSettings();
-      expect(defaults.maxHistoryItems, 100);
-      expect(defaults.maskTokenInHistory, isTrue);
-      expect(defaults.themeModeValue, ThemeMode.light);
+    test(
+      'AppSettings maps themeMode strings strictly to light or dark ThemeMode',
+      () {
+        const defaults = AppSettings();
+        expect(defaults.maxHistoryItems, 100);
+        expect(defaults.maskTokenInHistory, isTrue);
+        expect(defaults.themeModeValue, ThemeMode.light);
 
-      final dark = defaults.copyWith(
-        themeMode: AppSettings.themeModeToString(ThemeMode.dark),
-      );
-      expect(dark.themeModeValue, ThemeMode.dark);
-    });
+        final dark = defaults.copyWith(
+          themeMode: AppSettings.themeModeToString(ThemeMode.dark),
+        );
+        expect(dark.themeModeValue, ThemeMode.dark);
+
+        final legacySystem = defaults.copyWith(themeMode: 'system');
+        expect(legacySystem.themeModeValue, ThemeMode.light);
+        expect(AppSettings.themeModeToString(ThemeMode.system), 'light');
+      },
+    );
 
     test('RequestModel, ResponseModel, HistoryItem, and AppSettings roundtrip JSON', () {
       final request = RequestModel(

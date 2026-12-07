@@ -1,11 +1,14 @@
 import 'dart:ui';
 
 import 'package:api_pocket/core/constants/app_strings.dart';
+import 'package:api_pocket/core/router/app_router.dart';
 import 'package:api_pocket/core/theme/app_theme.dart';
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
-import 'package:api_pocket/shared/widgets/bottom_to_top_hover_card.dart';
+import 'package:api_pocket/shared/widgets/common/bottom_to_top_hover_card.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   group('BottomToTopHoverEffect', () {
@@ -202,5 +205,158 @@ void main() {
         expect(currentIndex, 0);
       },
     );
+  });
+
+  group('AppBottomNavigationShell', () {
+    testWidgets(
+      'swiping the screen horizontally switches pages and updates bottom navigation in light and dark themes',
+      (tester) async {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          var selectedIndex = 0;
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              home: StatefulBuilder(
+                builder: (context, setState) {
+                  return AppBottomNavigationShell(
+                    selectedIndex: selectedIndex,
+                    onDestinationChanged: (index) {
+                      setState(() => selectedIndex = index);
+                    },
+                    pages: const [
+                      Scaffold(body: Center(child: Text('Screen Home'))),
+                      Scaffold(body: Center(child: Text('Screen History'))),
+                      Scaffold(body: Center(child: Text('Screen Settings'))),
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Screen Home'), findsOneWidget);
+          expect(selectedIndex, 0);
+
+          final pageViewFinder = find.byKey(
+            const ValueKey('app_bottom_navigation_page_view'),
+          );
+
+          // Swipe screen right-to-left: Home (0) -> History (1)
+          await tester.fling(pageViewFinder, const Offset(-300, 0), 800);
+          await tester.pumpAndSettle();
+          expect(selectedIndex, 1);
+          expect(find.text('Screen History'), findsOneWidget);
+
+          // Swipe screen right-to-left: History (1) -> Settings (2)
+          await tester.fling(pageViewFinder, const Offset(-300, 0), 800);
+          await tester.pumpAndSettle();
+          expect(selectedIndex, 2);
+          expect(find.text('Screen Settings'), findsOneWidget);
+
+          // Swipe screen left-to-right: Settings (2) -> History (1)
+          await tester.fling(pageViewFinder, const Offset(300, 0), 800);
+          await tester.pumpAndSettle();
+          expect(selectedIndex, 1);
+          expect(find.text('Screen History'), findsOneWidget);
+
+          // Tap Home in bottom navigation: History (1) -> Home (0)
+          await tester.tap(find.text(AppStrings.navHome));
+          await tester.pumpAndSettle();
+          expect(selectedIndex, 0);
+          expect(find.text('Screen Home'), findsOneWidget);
+
+          // Tap Settings directly: Home (0) -> Settings (2)
+          await tester.tap(find.text(AppStrings.navSettings));
+          await tester.pumpAndSettle();
+          expect(selectedIndex, 2);
+          expect(find.text('Screen Settings'), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets('syncs screen swipes and taps with GoRouter ShellRoute', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: AppRoutes.home,
+        routes: [
+          ShellRoute(
+            builder: (context, state, child) {
+              final selectedIndex = switch (state.uri.path) {
+                AppRoutes.history => 1,
+                AppRoutes.settings => 2,
+                _ => 0,
+              };
+              return AppBottomNavigationShell(
+                selectedIndex: selectedIndex,
+                routerChild: child,
+                onDestinationChanged: (index) {
+                  AppBottomNavigation.navigateToTab(
+                    context,
+                    index,
+                    currentIndex: selectedIndex,
+                  );
+                },
+                pages: const [
+                  Scaffold(body: Center(child: Text('Route Home'))),
+                  Scaffold(body: Center(child: Text('Route History'))),
+                  Scaffold(body: Center(child: Text('Route Settings'))),
+                ],
+              );
+            },
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                pageBuilder: (_, _) =>
+                    const NoTransitionPage(child: SizedBox.shrink()),
+              ),
+              GoRoute(
+                path: AppRoutes.history,
+                pageBuilder: (_, _) =>
+                    const NoTransitionPage(child: SizedBox.shrink()),
+              ),
+              GoRoute(
+                path: AppRoutes.settings,
+                pageBuilder: (_, _) =>
+                    const NoTransitionPage(child: SizedBox.shrink()),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Route Home'), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+
+      final pageViewFinder = find.byKey(
+        const ValueKey('app_bottom_navigation_page_view'),
+      );
+
+      await tester.fling(pageViewFinder, const Offset(-300, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Route History'), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.history);
+
+      await tester.fling(pageViewFinder, const Offset(-300, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Route Settings'), findsOneWidget);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        AppRoutes.settings,
+      );
+
+      await tester.tap(find.text(AppStrings.navHome));
+      await tester.pumpAndSettle();
+      expect(find.text('Route Home'), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, AppRoutes.home);
+    });
   });
 }

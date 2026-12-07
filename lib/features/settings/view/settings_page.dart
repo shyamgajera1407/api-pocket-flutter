@@ -3,42 +3,46 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/router/app_router.dart';
 import 'package:api_pocket/core/theme/theme_cubit.dart';
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
-import 'package:api_pocket/shared/widgets/app_top_message.dart';
+import 'package:api_pocket/shared/widgets/feedback/app_top_message.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../viewmodel/settings_cubit.dart';
 import '../viewmodel/settings_state.dart';
-import '../widgets/about_section.dart';
-import '../widgets/api_token_section.dart';
-import '../widgets/app_guide_section.dart';
-import '../widgets/app_preferences_section.dart';
-import '../widgets/appearance_section.dart';
-import '../widgets/settings_app_bar.dart';
-import '../widgets/settings_confirm_dialog.dart';
-import '../widgets/settings_error_view.dart';
-import '../widgets/settings_loading_view.dart';
-import '../widgets/settings_overview_card.dart';
-import '../widgets/token_input_bottom_sheet.dart';
+import '../widgets/common/settings_app_bar.dart';
+import '../widgets/common/settings_overview_card.dart';
+import '../widgets/guide/app_guide_section.dart';
+import '../widgets/sections/about_section.dart';
+import '../widgets/sections/app_preferences_section.dart';
+import '../widgets/sections/appearance_section.dart';
+import '../widgets/states/settings_confirm_dialog.dart';
+import '../widgets/states/settings_error_view.dart';
+import '../widgets/states/settings_loading_view.dart';
+import '../widgets/tokens/api_token_section.dart';
+import '../widgets/tokens/token_input_bottom_sheet.dart';
 
 /// Settings screen for appearance, secure API token management, preferences,
 /// and application details.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.showBottomNavigation = true});
+
+  final bool showBottomNavigation;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SettingsCubit>(
       create: (_) => sl<SettingsCubit>()..loadSettings(),
-      child: const _SettingsView(),
+      child: _SettingsView(showBottomNavigation: showBottomNavigation),
     );
   }
 }
 
 class _SettingsView extends StatelessWidget {
-  const _SettingsView();
+  const _SettingsView({required this.showBottomNavigation});
+
+  final bool showBottomNavigation;
 
   void _syncGlobalTheme(BuildContext context, ThemeMode mode) {
     try {
@@ -164,7 +168,6 @@ class _SettingsView extends StatelessWidget {
                     selectedMode: state.themeMode,
                     isBusy: state.isSubmitting,
                     onDarkModeChanged: cubit.setDarkMode,
-                    onFollowSystemThemeChanged: cubit.setFollowSystemTheme,
                   ),
                   const SizedBox(height: AppSizes.xl),
                   ApiTokenSection(
@@ -196,7 +199,9 @@ class _SettingsView extends StatelessWidget {
             },
           ),
         ),
-        bottomNavigationBar: const AppBottomNavigation(selectedIndex: 2),
+        bottomNavigationBar: showBottomNavigation
+            ? const AppBottomNavigation(selectedIndex: 2)
+            : null,
       ),
     );
   }

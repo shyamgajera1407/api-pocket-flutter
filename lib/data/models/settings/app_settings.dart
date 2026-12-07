@@ -41,21 +41,19 @@ class AppSettings extends Equatable {
   final int maxHistoryItems;
 
   /// Converts stored [themeMode] string into Flutter's [ThemeMode].
+  ///
+  /// Only light and dark modes are supported; any unknown or legacy value
+  /// falls back to [ThemeMode.light].
   ThemeMode get themeModeValue {
     return switch (themeMode) {
-      'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 
   /// Converts a [ThemeMode] enum into its persisted string representation.
   static String themeModeToString(ThemeMode mode) {
-    return switch (mode) {
-      ThemeMode.light => 'light',
-      ThemeMode.dark => 'dark',
-      ThemeMode.system => 'system',
-    };
+    return mode == ThemeMode.dark ? 'dark' : 'light';
   }
 
   AppSettings copyWith({

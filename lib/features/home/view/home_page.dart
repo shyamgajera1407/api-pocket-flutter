@@ -9,32 +9,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
+
 import '../model/home_menu_item.dart';
 import '../viewmodel/home_cubit.dart';
 import '../viewmodel/home_state.dart';
-import '../widgets/home_app_bar.dart';
-import '../widgets/quick_action_card.dart';
-import '../widgets/recent_requests_section.dart';
-import '../widgets/request_method_card.dart';
-import '../widgets/welcome_section.dart';
-
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
+import '../widgets/common/home_app_bar.dart';
+import '../widgets/common/welcome_section.dart';
+import '../widgets/dashboard/quick_action_card.dart';
+import '../widgets/dashboard/request_method_card.dart';
+import '../widgets/recent/recent_requests_section.dart';
 
 /// Main Home dashboard screen wired to [HomeCubit].
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.showBottomNavigation = true});
+
+  final bool showBottomNavigation;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HomeCubit>(
       create: (_) => sl<HomeCubit>()..loadRecentRequests(),
-      child: const _HomeView(),
+      child: _HomeView(showBottomNavigation: showBottomNavigation),
     );
   }
 }
 
 class _HomeView extends StatelessWidget {
-  const _HomeView();
+  const _HomeView({required this.showBottomNavigation});
+
+  final bool showBottomNavigation;
 
   static const HomeMenuItem _newRequestItem = HomeMenuItem(
     id: 'new_request',
@@ -128,7 +132,9 @@ class _HomeView extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavigation(selectedIndex: 0),
+      bottomNavigationBar: showBottomNavigation
+          ? const AppBottomNavigation(selectedIndex: 0)
+          : null,
     );
   }
 }

@@ -50,11 +50,11 @@ void main() {
     test(
       'setThemeMode and getThemeMode persist ThemeMode in HiveService',
       () async {
-        when(() => hiveService.getThemeMode()).thenReturn(ThemeMode.system);
+        when(() => hiveService.getThemeMode()).thenReturn(ThemeMode.light);
         when(() => hiveService.saveThemeMode(any())).thenAnswer((_) async {});
 
         final mode = repository.getThemeMode();
-        expect((mode as Success<ThemeMode>).data, ThemeMode.system);
+        expect((mode as Success<ThemeMode>).data, ThemeMode.light);
 
         final updated = await repository.setThemeMode(ThemeMode.dark);
         expect((updated as Success<ThemeMode>).data, ThemeMode.dark);

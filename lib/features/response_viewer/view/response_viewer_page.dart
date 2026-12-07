@@ -3,9 +3,9 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/theme/text_theme.dart';
 import 'package:api_pocket/data/models/request/request_model.dart';
-import 'package:api_pocket/shared/widgets/app_button.dart';
-import 'package:api_pocket/shared/widgets/app_top_message.dart';
-import 'package:api_pocket/shared/widgets/method_chip.dart';
+import 'package:api_pocket/shared/widgets/common/app_button.dart';
+import 'package:api_pocket/shared/widgets/common/method_chip.dart';
+import 'package:api_pocket/shared/widgets/feedback/app_top_message.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,15 +14,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../viewmodel/response_viewer_args.dart';
 import '../viewmodel/response_viewer_cubit.dart';
 import '../viewmodel/response_viewer_state.dart';
-import '../widgets/response_body_view.dart';
-import '../widgets/response_cookies_view.dart';
-import '../widgets/response_empty_view.dart';
-import '../widgets/response_error_view.dart';
-import '../widgets/response_headers_view.dart';
-import '../widgets/response_info_view.dart';
-import '../widgets/response_loading_view.dart';
-import '../widgets/response_status_card.dart';
-import '../widgets/response_tab_bar.dart';
+import '../widgets/states/response_empty_view.dart';
+import '../widgets/states/response_error_view.dart';
+import '../widgets/states/response_loading_view.dart';
+import '../widgets/summary/response_status_card.dart';
+import '../widgets/summary/response_tab_bar.dart';
+import '../widgets/tabs/response_body_view.dart';
+import '../widgets/tabs/response_cookies_view.dart';
+import '../widgets/tabs/response_headers_view.dart';
+import '../widgets/tabs/response_info_view.dart';
 
 enum _ResponseMenuAction { copyUrl, copyBody, retry, cancel }
 

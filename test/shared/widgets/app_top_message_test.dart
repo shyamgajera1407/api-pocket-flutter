@@ -1,5 +1,5 @@
 import 'package:api_pocket/core/theme/app_theme.dart';
-import 'package:api_pocket/shared/widgets/app_top_message.dart';
+import 'package:api_pocket/shared/widgets/feedback/app_top_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

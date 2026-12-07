@@ -29,34 +29,33 @@ class ThemeCubit extends Cubit<ThemeState> {
 
   final HiveService _hiveService;
 
+  ThemeMode _normalizeThemeMode(ThemeMode mode) {
+    return mode == ThemeMode.dark ? ThemeMode.dark : ThemeMode.light;
+  }
+
   /// Loads the saved theme mode from Hive, falling back safely to light mode
   /// if stored preferences are missing or unreadable.
   void loadTheme() {
     try {
       final savedMode = _hiveService.getThemeMode();
-      emit(ThemeLoaded(savedMode));
+      emit(ThemeLoaded(_normalizeThemeMode(savedMode)));
     } catch (_) {
       emit(const ThemeLoaded(ThemeMode.light));
     }
   }
 
-  /// Updates and persists a specific [ThemeMode].
+  /// Updates and persists a specific [ThemeMode] (light or dark).
   Future<void> setThemeMode(ThemeMode mode) async {
-    emit(ThemeLoaded(mode));
-    await _hiveService.saveThemeMode(mode);
+    final normalized = _normalizeThemeMode(mode);
+    emit(ThemeLoaded(normalized));
+    await _hiveService.saveThemeMode(normalized);
   }
 
   /// Toggles between light and dark theme modes and persists the result.
-  Future<void> toggleTheme({Brightness? platformBrightness}) async {
-    final current = state.themeMode;
-    final nextMode = switch (current) {
-      ThemeMode.dark => ThemeMode.light,
-      ThemeMode.light => ThemeMode.dark,
-      ThemeMode.system =>
-        platformBrightness == Brightness.dark
-            ? ThemeMode.light
-            : ThemeMode.dark,
-    };
+  Future<void> toggleTheme() async {
+    final nextMode = state.themeMode == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
     await setThemeMode(nextMode);
   }
 }

@@ -1,10 +1,10 @@
 export 'view/request_builder_page.dart';
 export 'viewmodel/request_builder_cubit.dart';
 export 'viewmodel/request_builder_state.dart';
-export 'widgets/auth_tab.dart';
-export 'widgets/body_editor.dart';
-export 'widgets/header_row.dart';
-export 'widgets/headers_editor.dart';
-export 'widgets/method_selector.dart';
-export 'widgets/quick_header_chips.dart';
-export 'widgets/url_input_bar.dart';
+export 'widgets/auth/auth_tab.dart';
+export 'widgets/body/body_editor.dart';
+export 'widgets/headers/header_row.dart';
+export 'widgets/headers/headers_editor.dart';
+export 'widgets/headers/quick_header_chips.dart';
+export 'widgets/url/method_selector.dart';
+export 'widgets/url/url_input_bar.dart';

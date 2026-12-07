@@ -2,8 +2,8 @@ import 'package:api_pocket/core/constants/app_sizes.dart';
 import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/data/models/settings/api_token_model.dart';
-import 'package:api_pocket/shared/widgets/app_button.dart';
-import 'package:api_pocket/shared/widgets/app_top_message.dart';
+import 'package:api_pocket/shared/widgets/common/app_button.dart';
+import 'package:api_pocket/shared/widgets/feedback/app_top_message.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,11 +11,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../viewmodel/api_tokens_cubit.dart';
 import '../viewmodel/api_tokens_state.dart';
-import '../widgets/api_token_list_card.dart';
-import '../widgets/settings_confirm_dialog.dart';
-import '../widgets/settings_error_view.dart';
-import '../widgets/settings_loading_view.dart';
-import '../widgets/token_input_bottom_sheet.dart';
+import '../widgets/states/settings_confirm_dialog.dart';
+import '../widgets/states/settings_error_view.dart';
+import '../widgets/states/settings_loading_view.dart';
+import '../widgets/tokens/api_token_list_card.dart';
+import '../widgets/tokens/token_input_bottom_sheet.dart';
 
 /// Dedicated screen displaying all saved API tokens with AppBar add action
 /// opening a modal bottom sheet.

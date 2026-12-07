@@ -35,8 +35,8 @@ class SettingsState extends Equatable {
   /// Active [ThemeMode] derived from persisted [settings].
   ThemeMode get themeMode => settings.themeModeValue;
 
-  /// True when theme follows the device system preference.
-  bool get followSystemTheme => themeMode == ThemeMode.system;
+  /// True when Dark Mode is currently active.
+  bool get isDarkMode => themeMode == ThemeMode.dark;
 
   /// True when Authorization headers are masked in saved history.
   bool get maskTokenInHistory => settings.maskTokenInHistory;

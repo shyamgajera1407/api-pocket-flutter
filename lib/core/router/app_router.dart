@@ -8,6 +8,9 @@ import 'package:api_pocket/features/home/home.dart';
 import 'package:api_pocket/features/request_builder/request_builder.dart';
 import 'package:api_pocket/features/response_viewer/response_viewer.dart';
 import 'package:api_pocket/features/settings/settings.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation_shell.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// Named route path constants for API Pocket.
@@ -27,11 +30,51 @@ abstract final class AppRouter {
     initialLocation: AppRoutes.home,
     observers: [AppRouteObserver(sl<AppLogger>())],
     routes: [
-      GoRoute(
-        path: AppRoutes.home,
-        name: 'home',
-        pageBuilder: (context, state) =>
-            const NoTransitionPage(child: HomePage()),
+      ShellRoute(
+        observers: [AppRouteObserver(sl<AppLogger>())],
+        builder: (context, state, child) {
+          final selectedIndex = switch (state.uri.path) {
+            AppRoutes.history => 1,
+            AppRoutes.settings => 2,
+            _ => 0,
+          };
+          return AppBottomNavigationShell(
+            selectedIndex: selectedIndex,
+            routerChild: child,
+            onDestinationChanged: (index) {
+              AppBottomNavigation.navigateToTab(
+                context,
+                index,
+                currentIndex: selectedIndex,
+              );
+            },
+            pages: const [
+              HomePage(showBottomNavigation: false),
+              HistoryPage(showBottomNavigation: false),
+              SettingsPage(showBottomNavigation: false),
+            ],
+          );
+        },
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            name: 'home',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: AppRoutes.history,
+            name: 'history',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: AppRoutes.settings,
+            name: 'settings',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.requestBuilder,
@@ -59,18 +102,6 @@ abstract final class AppRouter {
           }
           return ResponseViewerPage(args: args);
         },
-      ),
-      GoRoute(
-        path: AppRoutes.history,
-        name: 'history',
-        pageBuilder: (context, state) =>
-            const NoTransitionPage(child: HistoryPage()),
-      ),
-      GoRoute(
-        path: AppRoutes.settings,
-        name: 'settings',
-        pageBuilder: (context, state) =>
-            const NoTransitionPage(child: SettingsPage()),
       ),
       GoRoute(
         path: AppRoutes.apiTokens,

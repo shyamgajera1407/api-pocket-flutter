@@ -41,8 +41,8 @@ void main() {
       expect(cubit.state.status, SettingsStatus.initial);
       expect(cubit.state.settings, const AppSettings());
       expect(cubit.state.themeMode, ThemeMode.light);
+      expect(cubit.state.isDarkMode, isFalse);
       expect(cubit.state.hasToken, isFalse);
-      expect(cubit.state.followSystemTheme, isFalse);
       expect(cubit.state.maskTokenInHistory, isTrue);
       expect(cubit.state.errorMessage, isNull);
     });
@@ -99,40 +99,42 @@ void main() {
       expect(cubit.state.errorMessage, isNull);
     });
 
-    test('setThemeMode, setDarkMode, and setFollowSystemTheme persist selected ThemeMode', () async {
-      when(() => settingsRepository.getSettings())
-          .thenReturn(const Success(AppSettings()));
-      when(() => settingsRepository.hasToken())
-          .thenAnswer((_) async => const Success(false));
-      when(() => settingsRepository.setThemeMode(any())).thenAnswer(
-        (invocation) async =>
-            Success(invocation.positionalArguments.first as ThemeMode),
-      );
+    test(
+      'setThemeMode and setDarkMode persist strictly light or dark ThemeMode',
+      () async {
+        when(() => settingsRepository.getSettings())
+            .thenReturn(const Success(AppSettings()));
+        when(() => settingsRepository.hasToken())
+            .thenAnswer((_) async => const Success(false));
+        when(() => settingsRepository.setThemeMode(any())).thenAnswer(
+          (invocation) async =>
+              Success(invocation.positionalArguments.first as ThemeMode),
+        );
 
-      final cubit = createCubit();
-      addTearDown(cubit.close);
-      await cubit.loadSettings();
+        final cubit = createCubit();
+        addTearDown(cubit.close);
+        await cubit.loadSettings();
 
-      final darkSwitchOk = await cubit.setDarkMode(true);
-      expect(darkSwitchOk, isTrue);
-      expect(cubit.state.themeMode, ThemeMode.dark);
-      verify(() => settingsRepository.setThemeMode(ThemeMode.dark)).called(1);
+        final darkSwitchOk = await cubit.setDarkMode(true);
+        expect(darkSwitchOk, isTrue);
+        expect(cubit.state.themeMode, ThemeMode.dark);
+        expect(cubit.state.isDarkMode, isTrue);
+        verify(() => settingsRepository.setThemeMode(ThemeMode.dark)).called(1);
 
-      final lightSwitchOk = await cubit.setDarkMode(false);
-      expect(lightSwitchOk, isTrue);
-      expect(cubit.state.themeMode, ThemeMode.light);
-      verify(() => settingsRepository.setThemeMode(ThemeMode.light)).called(1);
+        final lightSwitchOk = await cubit.setDarkMode(false);
+        expect(lightSwitchOk, isTrue);
+        expect(cubit.state.themeMode, ThemeMode.light);
+        expect(cubit.state.isDarkMode, isFalse);
+        verify(() => settingsRepository.setThemeMode(ThemeMode.light))
+            .called(1);
 
-      final sysOk = await cubit.setFollowSystemTheme(true);
-      expect(sysOk, isTrue);
-      expect(cubit.state.themeMode, ThemeMode.system);
-      expect(cubit.state.followSystemTheme, isTrue);
-
-      final offOk = await cubit.setFollowSystemTheme(false);
-      expect(offOk, isTrue);
-      expect(cubit.state.themeMode, ThemeMode.light);
-      expect(cubit.state.followSystemTheme, isFalse);
-    });
+        final sysNormalizedOk = await cubit.setThemeMode(ThemeMode.system);
+        expect(sysNormalizedOk, isTrue);
+        expect(cubit.state.themeMode, ThemeMode.light);
+        verify(() => settingsRepository.setThemeMode(ThemeMode.light))
+            .called(1);
+      },
+    );
 
     test(
       'setMaskTokenInHistory updates AppSettings via SettingsRepository',

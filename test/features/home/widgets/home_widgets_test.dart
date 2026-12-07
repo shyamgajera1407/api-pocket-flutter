@@ -11,7 +11,7 @@ import 'package:api_pocket/data/repositories/history_repository.dart';
 import 'package:api_pocket/data/repositories/settings_repository.dart';
 import 'package:api_pocket/features/home/home.dart';
 import 'package:api_pocket/features/request_builder/request_builder.dart';
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

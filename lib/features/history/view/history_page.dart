@@ -3,37 +3,41 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:api_pocket/core/di/service_locator.dart';
 import 'package:api_pocket/core/router/app_router.dart';
 import 'package:api_pocket/data/models/history/history_item.dart';
-import 'package:api_pocket/shared/widgets/app_bottom_navigation.dart';
+import 'package:api_pocket/shared/widgets/navigation/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../viewmodel/history_cubit.dart';
 import '../viewmodel/history_state.dart';
-import '../widgets/delete_history_dialog.dart';
-import '../widgets/history_app_bar.dart';
-import '../widgets/history_date_group.dart';
-import '../widgets/history_empty_view.dart';
-import '../widgets/history_error_view.dart';
-import '../widgets/history_filter_bar.dart';
-import '../widgets/history_loading_view.dart';
-import '../widgets/history_search_field.dart';
+import '../widgets/common/history_app_bar.dart';
+import '../widgets/filters/history_filter_bar.dart';
+import '../widgets/filters/history_search_field.dart';
+import '../widgets/list/history_date_group.dart';
+import '../widgets/states/delete_history_dialog.dart';
+import '../widgets/states/history_empty_view.dart';
+import '../widgets/states/history_error_view.dart';
+import '../widgets/states/history_loading_view.dart';
 
 /// Request History screen wired to [HistoryCubit].
 class HistoryPage extends StatelessWidget {
-  const HistoryPage({super.key});
+  const HistoryPage({super.key, this.showBottomNavigation = true});
+
+  final bool showBottomNavigation;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HistoryCubit>(
       create: (_) => sl<HistoryCubit>()..loadHistory(),
-      child: const _HistoryView(),
+      child: _HistoryView(showBottomNavigation: showBottomNavigation),
     );
   }
 }
 
 class _HistoryView extends StatelessWidget {
-  const _HistoryView();
+  const _HistoryView({required this.showBottomNavigation});
+
+  final bool showBottomNavigation;
 
   Future<void> _openRequestBuilder(
     BuildContext context, {
@@ -85,7 +89,9 @@ class _HistoryView extends StatelessWidget {
             bottom: false,
             child: _buildBody(context, state, cubit),
           ),
-          bottomNavigationBar: const AppBottomNavigation(selectedIndex: 1),
+          bottomNavigationBar: showBottomNavigation
+              ? const AppBottomNavigation(selectedIndex: 1)
+              : null,
         );
       },
     );

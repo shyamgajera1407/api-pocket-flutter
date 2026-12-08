@@ -19,8 +19,13 @@ class HistoryRepository {
   static const Set<String> _authHeaderKeys = {
     'authorization',
     'proxy-authorization',
+    'x-api-key',
+    'x-auth-token',
+    'cookie',
+    'set-cookie',
   };
 
+  static const int _maxPersistedBodyChars = 256 * 1024;
   static const String _maskedValue = '••••••••';
 
   final LocalHistoryDataSource _localDataSource;
@@ -46,10 +51,12 @@ class HistoryRepository {
           ? _maskSensitiveHeaders(request)
           : request;
 
+      final persistedResponse = _capResponseBodyForStorage(response);
+
       final item = HistoryItem(
         id: _uuid.v4(),
         request: sanitizedRequest,
-        response: response,
+        response: persistedResponse,
         errorMessage: errorMessage,
         createdAt: DateTime.now(),
       );
@@ -176,5 +183,15 @@ class HistoryRepository {
       return 'Bearer $_maskedValue';
     }
     return _maskedValue;
+  }
+
+  ResponseModel? _capResponseBodyForStorage(ResponseModel? response) {
+    if (response == null || response.body.length <= _maxPersistedBodyChars) {
+      return response;
+    }
+    return response.copyWith(
+      body:
+          '${response.body.substring(0, _maxPersistedBodyChars)}\n\n... [truncated in history]',
+    );
   }
 }

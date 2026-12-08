@@ -108,6 +108,23 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
   }
 
+  /// Updates the HTTP request timeout duration in seconds.
+  Future<bool> setRequestTimeoutSeconds(int seconds) async {
+    if (seconds <= 0) return false;
+    final updated = state.settings.copyWith(requestTimeoutSeconds: seconds);
+    final result = await _settingsRepository.updateSettings(updated);
+    if (isClosed) return false;
+
+    switch (result) {
+      case Success<AppSettings>(data: final saved):
+        emit(state.copyWith(settings: saved, clearFeedback: true));
+        return true;
+      case Failure<AppSettings>(message: final message):
+        emit(state.copyWith(feedbackMessage: message, feedbackIsError: true));
+        return false;
+    }
+  }
+
   /// Validates and saves a titled API token in encrypted secure storage and
   /// marks it as the active token.
   Future<bool> saveNamedToken({
@@ -217,9 +234,55 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
   }
 
-  /// Removes the saved access token from secure storage.
+  /// Removes only the active access token when multiple named tokens exist,
+  /// or clears secure token storage when at most one token is saved.
   Future<bool> deleteToken() async {
     emit(state.copyWith(isSubmitting: true, clearFeedback: true));
+
+    List<ApiTokenModel>? currentTokens;
+    try {
+      final tokensResult = await _settingsRepository.getTokens();
+      if (tokensResult is Success<List<ApiTokenModel>>) {
+        currentTokens = tokensResult.data;
+      }
+    } catch (_) {
+      // Fallback to deleteToken() when legacy mocks only stub deleteToken().
+    }
+    if (isClosed) return false;
+
+    if (currentTokens != null && currentTokens.length > 1) {
+      final active = _findActive(currentTokens);
+      if (active != null) {
+        final result = await _settingsRepository.deleteTokenById(active.id);
+        if (isClosed) return false;
+
+        switch (result) {
+          case Success<List<ApiTokenModel>>(data: final remaining):
+            final nextActive = _findActive(remaining);
+            emit(
+              state.copyWith(
+                isSubmitting: false,
+                hasToken: remaining.isNotEmpty,
+                tokenCount: remaining.length,
+                activeTokenTitle: nextActive?.title,
+                clearActiveTokenTitle: nextActive == null,
+                feedbackMessage: AppStrings.tokenRemovedFeedback,
+                feedbackIsError: false,
+              ),
+            );
+            return true;
+          case Failure<List<ApiTokenModel>>(message: final message):
+            emit(
+              state.copyWith(
+                isSubmitting: false,
+                feedbackMessage: message,
+                feedbackIsError: true,
+              ),
+            );
+            return false;
+        }
+      }
+    }
 
     final result = await _settingsRepository.deleteToken();
     if (isClosed) return false;

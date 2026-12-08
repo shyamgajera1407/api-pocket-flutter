@@ -159,8 +159,24 @@ void main() {
       final response = await dataSource.send(buildRequest());
 
       expect(response.isBinary, isTrue);
+      expect(response.isEmptyBody, isFalse);
       expect(response.body, isEmpty);
       expect(response.sizeBytes, pngBytes.length);
+    });
+
+    test('marks unlabeled binary payloads with NUL bytes as binary', () async {
+      final rawBinary = Uint8List.fromList([0x42, 0x00, 0x7f, 0x10]);
+      final mockClient = MockClient((_) async {
+        return http.Response.bytes(rawBinary, 200);
+      });
+
+      final dataSource = HttpDataSource(AppHttpClient(mockClient, logger));
+      final response = await dataSource.send(buildRequest());
+
+      expect(response.isBinary, isTrue);
+      expect(response.isEmptyBody, isFalse);
+      expect(response.body, isEmpty);
+      expect(response.sizeBytes, rawBinary.length);
     });
 
     test(

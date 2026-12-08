@@ -330,5 +330,64 @@ void main() {
         expect(cubit.state.feedbackMessage, AppStrings.tokenSavedFeedback);
       },
     );
+
+    test(
+      'deleteToken deletes only the active token when multiple tokens exist',
+      () async {
+        final token1 = ApiTokenModel(
+          id: 'tok-1',
+          title: 'Production',
+          token: 'prod-token-1111',
+          isActive: true,
+          createdAt: DateTime(2026, 12, 4),
+        );
+        final token2 = ApiTokenModel(
+          id: 'tok-2',
+          title: 'Staging',
+          token: 'stage-token-2222',
+          isActive: false,
+          createdAt: DateTime(2026, 12, 4),
+        );
+
+        when(() => settingsRepository.getSettings())
+            .thenReturn(const Success(AppSettings()));
+        when(() => settingsRepository.getTokens())
+            .thenAnswer((_) async => Success([token1, token2]));
+        when(
+          () => settingsRepository.deleteTokenById('tok-1'),
+        ).thenAnswer((_) async => Success([token2.copyWith(isActive: true)]));
+
+        final cubit = createCubit();
+        addTearDown(cubit.close);
+        await cubit.loadSettings();
+
+        final ok = await cubit.deleteToken();
+        expect(ok, isTrue);
+        expect(cubit.state.hasToken, isTrue);
+        expect(cubit.state.tokenCount, 1);
+        expect(cubit.state.activeTokenTitle, 'Staging');
+        verify(() => settingsRepository.deleteTokenById('tok-1')).called(1);
+        verifyNever(() => settingsRepository.deleteToken());
+      },
+    );
+
+    test('setRequestTimeoutSeconds updates AppSettings timeout', () async {
+      when(() => settingsRepository.getSettings())
+          .thenReturn(const Success(AppSettings()));
+      when(() => settingsRepository.hasToken())
+          .thenAnswer((_) async => const Success(false));
+      when(() => settingsRepository.updateSettings(any())).thenAnswer(
+        (invocation) async =>
+            Success(invocation.positionalArguments.first as AppSettings),
+      );
+
+      final cubit = createCubit();
+      addTearDown(cubit.close);
+      await cubit.loadSettings();
+
+      expect(await cubit.setRequestTimeoutSeconds(0), isFalse);
+      expect(await cubit.setRequestTimeoutSeconds(60), isTrue);
+      expect(cubit.state.settings.requestTimeoutSeconds, 60);
+    });
   });
 }

@@ -213,5 +213,37 @@ void main() {
       final none = repository.search('500');
       expect((none as Success<List<HistoryItem>>).data, isEmpty);
     });
+
+    test(
+      'masks X-API-Key and Cookie headers and caps oversized stored bodies',
+      () async {
+        when(() => settingsRepository.getSettings())
+            .thenReturn(const Success(AppSettings(maskTokenInHistory: true)));
+
+        final largeBody = 'a' * (300 * 1024);
+        final result = await repository.saveToHistory(
+          request: makeRequest(
+            headers: const [
+              HeaderModel(id: 'h1', key: 'X-API-Key', value: 'secret-key-123'),
+              HeaderModel(id: 'h2', key: 'Cookie', value: 'sid=top-secret'),
+            ],
+          ),
+          response: ResponseModel(
+            statusCode: 200,
+            statusMessage: 'OK',
+            body: largeBody,
+            durationMs: 50,
+            sizeBytes: largeBody.length,
+            receivedAt: DateTime(2026, 12, 4),
+          ),
+        );
+
+        final saved = (result as Success<HistoryItem>).data;
+        expect(saved.request.headers[0].value, '••••••••');
+        expect(saved.request.headers[1].value, '••••••••');
+        expect(saved.response!.body.length, lessThan(largeBody.length));
+        expect(saved.response!.body, endsWith('[truncated in history]'));
+      },
+    );
   });
 }

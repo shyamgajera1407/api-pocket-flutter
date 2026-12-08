@@ -86,6 +86,7 @@ class HttpDataSource {
       durationMs: stopwatch.elapsedMilliseconds,
       sizeBytes: bytes.length,
       receivedAt: DateTime.now(),
+      isBinaryPayload: isBinary,
     );
   }
 

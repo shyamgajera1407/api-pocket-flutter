@@ -72,6 +72,9 @@ void main() {
           await tester.tap(find.text('POST'));
           await tester.pump();
           expect(selectedMethod, HttpMethodType.post);
+
+          expect(find.text('${AppStrings.headersTab} (2)'), findsOneWidget);
+          expect(find.text(AppStrings.authEnabledBadge), findsOneWidget);
         }
       },
     );

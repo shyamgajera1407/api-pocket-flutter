@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 abstract final class AppRoutes {
   static const String home = '/';
   static const String requestBuilder = '/request';
+  static const String requestHistory = '/request/history';
   static const String responseViewer = '/response';
   static const String history = '/history';
   static const String settings = '/settings';
@@ -86,6 +87,12 @@ abstract final class AppRouter {
             initialRequest: extra is RequestModel ? extra : null,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.requestHistory,
+        name: 'requestHistory',
+        builder: (context, state) =>
+            const HistoryPage(showBottomNavigation: false),
       ),
       GoRoute(
         path: AppRoutes.responseViewer,

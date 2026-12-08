@@ -7,27 +7,34 @@ import '../../model/settings_section.dart';
 import '../common/settings_section_header.dart';
 import '../common/settings_tile.dart';
 
-/// Settings section exposing privacy, history clearing, and preference reset
-/// actions.
+/// Settings section exposing privacy, request timeout, history clearing, and
+/// preference reset actions.
 class AppPreferencesSection extends StatelessWidget {
   const AppPreferencesSection({
     super.key,
     required this.maskTokenInHistory,
+    this.requestTimeoutSeconds = 30,
     required this.isBusy,
     required this.onMaskTokenInHistoryChanged,
+    this.onRequestTimeoutChanged,
     required this.onClearHistoryTap,
     required this.onResetPreferencesTap,
   });
 
+  static const List<int> _timeoutOptions = [10, 30, 60, 120];
+
   final bool maskTokenInHistory;
+  final int requestTimeoutSeconds;
   final bool isBusy;
   final ValueChanged<bool> onMaskTokenInHistoryChanged;
+  final ValueChanged<int>? onRequestTimeoutChanged;
   final VoidCallback onClearHistoryTap;
   final VoidCallback onResetPreferencesTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const dividerIndent = AppSizes.lg + AppSizes.homeAppIconBox + AppSizes.md;
 
     return Column(
@@ -56,6 +63,64 @@ class AppPreferencesSection extends StatelessWidget {
                     ? null
                     : () => onMaskTokenInHistoryChanged(!maskTokenInHistory),
               ),
+              if (onRequestTimeoutChanged != null) ...[
+                Divider(
+                  height: 1,
+                  indent: dividerIndent,
+                  color: colorScheme.outlineVariant,
+                ),
+                SettingsTile(
+                  icon: EvaIcons.clockOutline,
+                  title: AppStrings.requestTimeoutTitle,
+                  subtitle: AppStrings.requestTimeoutSubtitle,
+                  trailing: PopupMenuButton<int>(
+                    key: const ValueKey('preferences_timeout_selector'),
+                    enabled: !isBusy,
+                    initialValue: requestTimeoutSeconds,
+                    tooltip: AppStrings.requestTimeoutTitle,
+                    onSelected: onRequestTimeoutChanged,
+                    itemBuilder: (context) => [
+                      for (final seconds in _timeoutOptions)
+                        PopupMenuItem<int>(
+                          value: seconds,
+                          child: Text(
+                            '$seconds${AppStrings.timeoutSecondsSuffix}',
+                          ),
+                        ),
+                    ],
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSizes.md,
+                        vertical: AppSizes.xs + AppSizes.xxs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusFull,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$requestTimeoutSeconds${AppStrings.timeoutSecondsSuffix}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: AppSizes.xs),
+                          Icon(
+                            EvaIcons.chevronDownOutline,
+                            size: AppSizes.iconSm,
+                            color: colorScheme.onPrimaryContainer,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               Divider(
                 height: 1,
                 indent: dividerIndent,

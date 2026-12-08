@@ -128,14 +128,14 @@ class _RequestBuilderViewState extends State<_RequestBuilderView>
             AppButton.icon(
               icon: EvaIcons.clockOutline,
               tooltip: AppStrings.historyTooltip,
-              onPressed: () => context.push(AppRoutes.history),
+              onPressed: () => context.push(AppRoutes.requestHistory),
             ),
           ],
         ),
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final urlBar = Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.lg,
                   AppSizes.sm,
@@ -166,8 +166,9 @@ class _RequestBuilderViewState extends State<_RequestBuilderView>
                     );
                   },
                 ),
-              ),
-              Padding(
+              );
+
+              final tabBar = Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.lg),
                 child: Container(
                   padding: const EdgeInsets.all(AppSizes.xs),
@@ -215,65 +216,94 @@ class _RequestBuilderViewState extends State<_RequestBuilderView>
                     },
                   ),
                 ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
-                      buildWhen: (prev, curr) =>
-                          prev.headers != curr.headers ||
-                          prev.headerErrors != curr.headerErrors,
-                      builder: (context, state) {
-                        return HeadersEditor(
-                          headers: state.headers,
-                          headerErrors: state.headerErrors,
-                          onAddHeader: cubit.addHeader,
-                          onAddQuickHeader: (key, value) =>
-                              cubit.addQuickHeader(key: key, value: value),
-                          onToggleHeader: cubit.toggleHeader,
-                          onUpdateHeader: cubit.updateHeader,
-                          onRemoveHeader: cubit.removeHeader,
-                        );
-                      },
-                    ),
-                    BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
-                      buildWhen: (prev, curr) =>
-                          prev.isBodyEditable != curr.isBodyEditable ||
-                          prev.body != curr.body ||
-                          prev.bodyError != curr.bodyError,
-                      builder: (context, state) {
-                        return BodyEditor(
-                          isBodyEditable: state.isBodyEditable,
-                          body: state.body,
-                          bodyError: state.bodyError,
-                          onBodyChanged: cubit.setBody,
-                          onFormat: cubit.formatBody,
-                          onClear: cubit.clearBody,
-                        );
-                      },
-                    ),
-                    BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
-                      buildWhen: (prev, curr) =>
-                          prev.attachAuthToken != curr.attachAuthToken ||
-                          prev.hasToken != curr.hasToken,
-                      builder: (context, state) {
-                        return AuthTab(
-                          attachAuthToken: state.attachAuthToken,
-                          hasToken: state.hasToken,
-                          onToggleAttachToken: cubit.setAttachAuthToken,
-                          onOpenSettings: () async {
-                            await context.push(AppRoutes.settings);
-                            if (!context.mounted) return;
-                            await cubit.init();
-                          },
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+
+              final tabViews = TabBarView(
+                controller: _tabController,
+                children: [
+                  BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
+                    buildWhen: (prev, curr) =>
+                        prev.headers != curr.headers ||
+                        prev.headerErrors != curr.headerErrors,
+                    builder: (context, state) {
+                      return HeadersEditor(
+                        headers: state.headers,
+                        headerErrors: state.headerErrors,
+                        onAddHeader: cubit.addHeader,
+                        onAddQuickHeader: (key, value) =>
+                            cubit.addQuickHeader(key: key, value: value),
+                        onToggleHeader: cubit.toggleHeader,
+                        onUpdateHeader: cubit.updateHeader,
+                        onRemoveHeader: cubit.removeHeader,
+                      );
+                    },
+                  ),
+                  BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
+                    buildWhen: (prev, curr) =>
+                        prev.isBodyEditable != curr.isBodyEditable ||
+                        prev.body != curr.body ||
+                        prev.bodyError != curr.bodyError,
+                    builder: (context, state) {
+                      return BodyEditor(
+                        isBodyEditable: state.isBodyEditable,
+                        body: state.body,
+                        bodyError: state.bodyError,
+                        onBodyChanged: cubit.setBody,
+                        onFormat: cubit.formatBody,
+                        onClear: cubit.clearBody,
+                      );
+                    },
+                  ),
+                  BlocBuilder<RequestBuilderCubit, RequestBuilderState>(
+                    buildWhen: (prev, curr) =>
+                        prev.attachAuthToken != curr.attachAuthToken ||
+                        prev.hasToken != curr.hasToken ||
+                        prev.headers != curr.headers,
+                    builder: (context, state) {
+                      final hasManualAuthHeader = state.headers.any(
+                        (h) =>
+                            h.isEnabled &&
+                            h.key.trim().toLowerCase() == 'authorization',
+                      );
+                      return AuthTab(
+                        attachAuthToken: state.attachAuthToken,
+                        hasToken: state.hasToken,
+                        hasManualAuthHeader: hasManualAuthHeader,
+                        onToggleAttachToken: cubit.setAttachAuthToken,
+                        onOpenSettings: () async {
+                          await context.push(AppRoutes.apiTokens);
+                          if (!context.mounted) return;
+                          await cubit.init();
+                        },
+                      );
+                    },
+                  ),
+                ],
+              );
+
+              // Fall back to a scrollable layout when height is constrained
+              // (e.g., compact phones with the software keyboard open).
+              if (constraints.maxHeight < 460) {
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      urlBar,
+                      tabBar,
+                      SizedBox(height: 320, child: tabViews),
+                    ],
+                  ),
+                );
+              }
+
+              return Column(
+                children: [
+                  urlBar,
+                  tabBar,
+                  Expanded(child: tabViews),
+                ],
+              );
+            },
           ),
         ),
       ),

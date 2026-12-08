@@ -21,7 +21,7 @@ class ApiRepository {
   final HttpDataSource _httpDataSource;
   final SecureStorageService _secureStorageService;
 
-  Completer<void>? _activeAbortCompleter;
+  final Set<Completer<void>> _activeAbortCompleters = <Completer<void>>{};
 
   /// Sends [request] and maps network/TLS/timeout errors to [Failure].
   ///
@@ -63,7 +63,7 @@ class ApiRepository {
     }
 
     final abortCompleter = Completer<void>();
-    _activeAbortCompleter = abortCompleter;
+    _activeAbortCompleters.add(abortCompleter);
 
     try {
       final response = await _httpDataSource.send(
@@ -115,17 +115,17 @@ class ApiRepository {
         type: ApiFailureType.unknown,
       );
     } finally {
-      if (identical(_activeAbortCompleter, abortCompleter)) {
-        _activeAbortCompleter = null;
-      }
+      _activeAbortCompleters.remove(abortCompleter);
     }
   }
 
-  /// Cancels the currently in-flight request, if any.
+  /// Cancels all currently in-flight requests, if any.
   void cancelRequest() {
-    final completer = _activeAbortCompleter;
-    if (completer != null && !completer.isCompleted) {
-      completer.complete();
+    final completers = List<Completer<void>>.from(_activeAbortCompleters);
+    for (final completer in completers) {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 

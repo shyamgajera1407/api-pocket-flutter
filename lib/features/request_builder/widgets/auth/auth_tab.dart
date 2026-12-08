@@ -10,12 +10,14 @@ class AuthTab extends StatelessWidget {
     super.key,
     required this.attachAuthToken,
     required this.hasToken,
+    this.hasManualAuthHeader = false,
     required this.onToggleAttachToken,
     required this.onOpenSettings,
   });
 
   final bool attachAuthToken;
   final bool hasToken;
+  final bool hasManualAuthHeader;
   final ValueChanged<bool> onToggleAttachToken;
   final VoidCallback onOpenSettings;
 
@@ -42,6 +44,31 @@ class AuthTab extends StatelessWidget {
             ),
           ),
         ),
+        if (attachAuthToken && hasManualAuthHeader) ...[
+          const SizedBox(height: AppSizes.md),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    EvaIcons.infoOutline,
+                    size: AppSizes.iconMd,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: AppSizes.sm),
+                  Expanded(
+                    child: Text(
+                      AppStrings.manualAuthOverrideInfo,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSizes.md),
         Card(
           child: Padding(

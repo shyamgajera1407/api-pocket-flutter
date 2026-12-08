@@ -87,5 +87,28 @@ void main() {
         ),
       ).called(1);
     });
+
+    test('times out when response body stream stalls after headers', () async {
+      final stalledStream = Stream<List<int>>.fromFuture(
+        Future<List<int>>.delayed(
+          const Duration(milliseconds: 60),
+          () => utf8.encode('delayed'),
+        ),
+      );
+      final mockClient = MockClient.streaming(
+        (_, _) async => http.StreamedResponse(stalledStream, 200),
+      );
+
+      final client = AppHttpClient(mockClient, logger);
+
+      await expectLater(
+        () => client.send(
+          method: 'GET',
+          uri: Uri.parse('https://api.example.com/stream-stall'),
+          timeout: const Duration(milliseconds: 10),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
   });
 }

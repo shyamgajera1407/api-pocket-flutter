@@ -3,12 +3,9 @@ import 'package:api_pocket/core/constants/app_strings.dart';
 import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 
-/// Top bar for the Home dashboard displaying the API Pocket brand mark and
-/// Settings shortcut.
+/// Top bar for the Home dashboard displaying the API Pocket brand mark.
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomeAppBar({super.key, required this.onSettingsTap});
-
-  final VoidCallback onSettingsTap;
+  const HomeAppBar({super.key});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);

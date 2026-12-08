@@ -50,17 +50,17 @@ abstract final class AppStrings {
       'A saved access token is available in secure storage.';
   static const String noTokenSavedInfo =
       'No access token is saved yet. Add one in Settings to use Bearer auth.';
+  static const String manualAuthOverrideInfo =
+      'An enabled Authorization header in the Headers tab takes priority over the saved Bearer token.';
   static const String openSettings = 'Open Settings';
 
   // Validation errors
   static const String duplicateHeaderError = 'Duplicate header key.';
   static const String invalidJsonError = 'Request body must be valid JSON.';
 
-  // Placeholder / navigation messages
-  static const String responseViewerTitle = 'Response Viewer';
+  // Navigation & screen labels
   static const String historyTitle = 'History';
   static const String settingsTitle = 'Settings';
-  static const String placeholderRouteSubtitle = 'Placeholder route';
 
   // Response Viewer - Top bar & actions
   static const String responseTitle = 'Response';
@@ -158,6 +158,9 @@ abstract final class AppStrings {
   static const String navHome = 'Home';
   static const String navHistory = 'History';
   static const String navSettings = 'Settings';
+  static const String justNow = 'Just now';
+  static const String minutesAgoSuffix = 'm ago';
+  static const String hoursAgoSuffix = 'h ago';
 
   // Request History Screen
   static const String historySubtitle = 'Your previous API requests';
@@ -248,7 +251,11 @@ abstract final class AppStrings {
   static const String appPreferencesSectionTitle = 'App Preferences';
   static const String maskTokenHistoryTitle = 'Mask auth headers in history';
   static const String maskTokenHistorySubtitle =
-      'Hide Authorization header values when saving executed requests.';
+      'Hide Authorization, API key, and Cookie header values when saving executed requests.';
+  static const String requestTimeoutTitle = 'Request Timeout';
+  static const String requestTimeoutSubtitle =
+      'Maximum time to wait for a response before aborting.';
+  static const String timeoutSecondsSuffix = 's';
   static const String clearRequestHistoryTitle = 'Clear Request History';
   static const String clearRequestHistorySubtitle =
       'Delete all saved local API requests. Saved access tokens are not affected.';

@@ -182,15 +182,21 @@ class _SettingsView extends StatelessWidget {
                   const SizedBox(height: AppSizes.xl),
                   AppPreferencesSection(
                     maskTokenInHistory: state.maskTokenInHistory,
+                    requestTimeoutSeconds: state.settings.requestTimeoutSeconds,
                     isBusy: state.isSubmitting,
                     onMaskTokenInHistoryChanged: cubit.setMaskTokenInHistory,
+                    onRequestTimeoutChanged: cubit.setRequestTimeoutSeconds,
                     onClearHistoryTap: () => _confirmClearHistory(context),
                     onResetPreferencesTap: () =>
                         _confirmResetPreferences(context),
                   ),
                   const SizedBox(height: AppSizes.xl),
                   AppGuideSection(
-                    onOpenGuide: () => context.push(AppRoutes.appGuide),
+                    onOpenGuide: () async {
+                      await context.push(AppRoutes.appGuide);
+                      if (!context.mounted) return;
+                      await context.read<SettingsCubit>().refresh();
+                    },
                   ),
                   const SizedBox(height: AppSizes.xl),
                   const AboutSection(),

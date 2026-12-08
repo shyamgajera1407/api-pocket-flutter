@@ -82,7 +82,7 @@ class _HomeView extends StatelessWidget {
 
     return Scaffold(
       extendBody: true,
-      appBar: HomeAppBar(onSettingsTap: () => context.go(AppRoutes.settings)),
+      appBar: const HomeAppBar(),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(

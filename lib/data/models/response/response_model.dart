@@ -18,6 +18,7 @@ class ResponseModel extends Equatable {
     required this.durationMs,
     required this.sizeBytes,
     required this.receivedAt,
+    this.isBinaryPayload = false,
   });
 
   factory ResponseModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +33,7 @@ class ResponseModel extends Equatable {
       receivedAt:
           DateTime.tryParse(json['receivedAt'] as String? ?? '') ??
           DateTime.now(),
+      isBinaryPayload: json['isBinaryPayload'] as bool? ?? false,
     );
   }
 
@@ -80,6 +82,9 @@ class ResponseModel extends Equatable {
   @HiveField(6)
   final DateTime receivedAt;
 
+  @HiveField(7, defaultValue: false)
+  final bool isBinaryPayload;
+
   /// True for 2xx HTTP status codes.
   bool get isSuccess => statusCode >= 200 && statusCode < 300;
 
@@ -101,8 +106,9 @@ class ResponseModel extends Equatable {
     return ct.split(';').first.trim().toLowerCase();
   }
 
-  /// True when the payload is binary based on media type or NUL bytes.
+  /// True when the payload is binary based on media type, payload flag, or NUL bytes.
   bool get isBinary {
+    if (isBinaryPayload) return true;
     if (body.contains('\u0000')) return true;
     if (sizeBytes <= 0) return false;
     final mime = mimeType;
@@ -171,6 +177,7 @@ class ResponseModel extends Equatable {
     int? durationMs,
     int? sizeBytes,
     DateTime? receivedAt,
+    bool? isBinaryPayload,
   }) {
     return ResponseModel(
       statusCode: statusCode ?? this.statusCode,
@@ -180,6 +187,7 @@ class ResponseModel extends Equatable {
       durationMs: durationMs ?? this.durationMs,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       receivedAt: receivedAt ?? this.receivedAt,
+      isBinaryPayload: isBinaryPayload ?? this.isBinaryPayload,
     );
   }
 
@@ -192,6 +200,7 @@ class ResponseModel extends Equatable {
       'durationMs': durationMs,
       'sizeBytes': sizeBytes,
       'receivedAt': receivedAt.toIso8601String(),
+      if (isBinaryPayload) 'isBinaryPayload': true,
     };
   }
 
@@ -204,5 +213,6 @@ class ResponseModel extends Equatable {
     durationMs,
     sizeBytes,
     receivedAt,
+    isBinaryPayload,
   ];
 }

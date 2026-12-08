@@ -93,13 +93,13 @@ class RecentRequestTile extends StatelessWidget {
     final diff = DateTime.now().difference(timestamp);
     if (!diff.isNegative) {
       if (diff.inMinutes < 1) {
-        return 'Just now';
+        return AppStrings.justNow;
       }
       if (diff.inMinutes < 60) {
-        return '${diff.inMinutes}m ago';
+        return '${diff.inMinutes}${AppStrings.minutesAgoSuffix}';
       }
       if (diff.inHours < 24) {
-        return '${diff.inHours}h ago';
+        return '${diff.inHours}${AppStrings.hoursAgoSuffix}';
       }
     }
     return DateFormat.MMMd().add_Hm().format(timestamp);

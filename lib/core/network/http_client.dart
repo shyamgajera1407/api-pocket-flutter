@@ -39,8 +39,10 @@ class AppHttpClient {
 
     final stopwatch = Stopwatch()..start();
     try {
-      final streamed = await _client.send(request).timeout(timeout);
-      final response = await http.Response.fromStream(streamed);
+      final response = await () async {
+        final streamed = await _client.send(request);
+        return http.Response.fromStream(streamed);
+      }().timeout(timeout);
       stopwatch.stop();
 
       _logger.logHttpResponse(

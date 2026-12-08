@@ -75,7 +75,93 @@ class UrlInputBar extends StatelessWidget {
             isExpanded: true,
             onPressed: onSend,
           ),
+          if (enabledHeaderCount > 0 || attachAuthToken) ...[
+            const SizedBox(height: AppSizes.sm),
+            Wrap(
+              spacing: AppSizes.sm,
+              runSpacing: AppSizes.xs,
+              children: [
+                if (enabledHeaderCount > 0)
+                  _ComposerBadge(
+                    icon: EvaIcons.listOutline,
+                    label: '${AppStrings.headersTab} ($enabledHeaderCount)',
+                    onTap: onHeadersChipTap,
+                  ),
+                if (attachAuthToken)
+                  _ComposerBadge(
+                    icon: EvaIcons.shieldOutline,
+                    label: AppStrings.authEnabledBadge,
+                    highlighted: true,
+                    onTap: onAuthChipTap,
+                  ),
+              ],
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _ComposerBadge extends StatelessWidget {
+  const _ComposerBadge({
+    required this.icon,
+    required this.label,
+    this.highlighted = false,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool highlighted;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final bgColor = highlighted
+        ? colorScheme.primaryContainer
+        : colorScheme.surface;
+    final fgColor = highlighted
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.sm,
+            vertical: AppSizes.xs,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+            border: Border.all(
+              color: highlighted
+                  ? colorScheme.primary.withValues(alpha: 0.35)
+                  : colorScheme.outlineVariant,
+              width: AppSizes.borderThin,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: AppSizes.iconSm, color: fgColor),
+              const SizedBox(width: AppSizes.xs),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: fgColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
